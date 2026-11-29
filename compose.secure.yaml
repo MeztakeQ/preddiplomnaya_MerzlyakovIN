@@ -1,0 +1,21 @@
+services:
+  archive:
+    build: .
+    environment:
+      ARCHIVE_HTTPS: "1"
+      ARCHIVE_DATA_KEY: ${ARCHIVE_DATA_KEY:?Run configure.py}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run configure.py}
+      ARCHIVE_DB_PATH: /state/archive.cipherdb
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-}"
+    volumes:
+      - secure-state:/state
+      - ./tls:/tls:ro
+    ports:
+      - "${ARCHIVE_BIND_HOST:-127.0.0.1}:${ARCHIVE_HTTPS_PORT:-8443}:8443"
+    command: >-
+      sh -ec 'python manage.py migrate && python manage.py collectstatic --noinput &&
+      exec gunicorn config.wsgi:application --bind 0.0.0.0:8443 --workers 1 --threads 4
+      --certfile /tls/localhost.pem --keyfile /tls/localhost-key.pem'
+volumes:
+  secure-state:

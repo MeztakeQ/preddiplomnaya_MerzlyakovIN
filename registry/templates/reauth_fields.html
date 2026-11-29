@@ -1,0 +1,2 @@
+<label>Текущий пароль<input type="password" name="password" autocomplete="current-password" required></label>
+{% if factor.confirmed %}<label>Новый код 2FA или резервный код<input name="code" autocomplete="one-time-code" maxlength="50" required></label><p class="field-help">Если только что использовали код аутентификатора, дождитесь следующего.</p>{% endif %}

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block section %}Регистрация{% endblock %}
+{% block main %}<div class="access-layout"><div><h1>Заявка на регистрацию</h1><p class="intro">Укажите рабочее подразделение. Администратор проверит заявку и откроет доступ к реестру.</p><a href="{% url 'login' %}">← Вернуться ко входу</a></div><form class="panel" method="post">{% csrf_token %}{{ form.as_p }}<button>Отправить заявку</button></form></div>{% endblock %}

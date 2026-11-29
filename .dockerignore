@@ -1,0 +1,17 @@
+.env
+.local-key
+.venv/
+.venv-archive/
+__pycache__/
+*.pyc
+*.sqlite3
+.archive-key
+*.backup
+*.cipherdb*
+*.converting
+
+tls/
+local-https.json
+static-collected/
+
+*.earc

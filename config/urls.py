@@ -1,0 +1,57 @@
+from django.contrib import admin
+from django.contrib.auth.views import LoginView, LogoutView
+from django.urls import path
+from registry import views
+from registry import enrollment
+from registry import factor
+from registry import backup_views, workspace, security_center, sessions, accounts
+
+urlpatterns = [
+    path("account/password/", accounts.change_password, name="change_password"),
+    path("backups/", backup_views.backup_list, name="backups"),
+    path("backups/create/", backup_views.backup_create, name="backup_create"),
+    path("backups/import/", backup_views.backup_import, name="backup_import"),
+    path("backups/<uuid:pk>/", backup_views.backup_detail, name="backup_detail"),
+    path("backups/<uuid:pk>/restore/", backup_views.backup_restore, name="backup_restore"),
+    path("backups/<uuid:pk>/download/", backup_views.backup_download, name="backup_download"),
+    path("backups/<uuid:pk>/verify/", backup_views.backup_verify, name="backup_verify"),
+    path("account/security/", factor.account_security, name="account_security"),
+    path("account/security/begin/", factor.begin_setup, name="factor_begin"),
+    path("account/security/qr/", factor.setup_qr, name="factor_qr"),
+    path("account/security/confirm/", factor.confirm_setup, name="factor_confirm"),
+    path("account/security/disable/", factor.disable_factor, name="factor_disable"),
+    path("account/security/codes/", factor.regenerate_codes, name="factor_codes"),
+    path("account/security/sessions/close-others/", sessions.close_others, name="close_other_sessions"),
+    path("account/security/sessions/<uuid:pk>/close/", sessions.close_session, name="close_session"),
+    path("security/", security_center.center, name="security_center"),
+    path("security/scan/", security_center.run_scan, name="security_scan"),
+    path("security/scans/<int:pk>/report/", security_center.scan_report, name="security_report"),
+    path("security/policy/", security_center.set_policy, name="security_policy"),
+    path("security/https/prepare/", security_center.prepare_https, name="https_prepare"),
+    path("security/https/certificate/", security_center.public_certificate, name="https_certificate"),
+    path("security/check/", workspace.check_integrity, name="check_integrity"),
+    path("documents/<int:pk>/bookmark/", workspace.bookmark, name="bookmark"),
+    path("documents/<int:pk>/compare/", workspace.compare_versions, name="compare_versions"),
+    path("views/save/", workspace.save_view, name="save_view"),
+    path("views/<int:pk>/delete/", workspace.delete_view, name="delete_view"),
+    path("verify/", factor.verify, name="verify_factor"),
+    path("my-access/", views.my_access, name="my_access"),
+    path("register/", enrollment.signup, name="signup"),
+    path("team/registrations/", enrollment.enrollments, name="enrollments"),
+    path("team/registrations/new/", enrollment.create_user, name="create_user"),
+    path("team/registrations/<int:pk>/", enrollment.review, name="review"),
+    path("export/registry.xlsx", views.export_registry, name="export_registry"),
+    path("events/<int:pk>/receipt.docx", views.receipt, name="receipt"),
+    path("", views.catalog, name="catalog"),
+    path("login/", LoginView.as_view(template_name="login.html"), name="login"),
+    path("logout/", LogoutView.as_view(), name="logout"),
+    path("documents/new/", views.upload, name="upload"),
+    path("documents/<int:pk>/", views.detail, name="detail"),
+    path("documents/<int:pk>/versions/new/", views.upload, name="new_version"),
+    path("versions/<int:pk>/request/", views.apply, name="apply"),
+    path("versions/<int:pk>/download/", views.download, name="download"),
+    path("requests/", views.requests_list, name="requests"),
+    path("requests/<int:pk>/<str:action>/", views.decide, name="decide"),
+    path("events/", views.journal, name="journal"),
+    path("admin/", admin.site.urls),
+]

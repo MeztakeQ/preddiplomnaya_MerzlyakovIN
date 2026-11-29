@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block section %}Вход{% endblock %}{% block main %}
+<div class="access-layout"><div><h1>Надежный архив <br>АО "ГНИИХТЭОС"</h1><p class="intro">Документы организации в одном месте.</p></div>
+<form method="post" class="panel">{% csrf_token %}<h2>Вход в архив</h2>{{ form.as_p }}<button>Войти →</button><div class="form-foot">Впервые в архиве? <a href="{% url 'signup' %}">Подать заявку</a></div></form></div>{% endblock %}

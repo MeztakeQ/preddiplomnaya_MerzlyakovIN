@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Электронный архив{% endblock %}</title><meta name="color-scheme" content="light dark">
+<style>{% include "style.css" %}</style><script defer src="{% static 'registry/workspace.js' %}"></script></head>
+<body><a class="skip" href="#content">К содержимому</a><div class="shell">
+<aside class="rail"><a class="brand" href="{% url 'catalog' %}"><span class="logo" aria-hidden="true">▦</span><span>Электронный архив<small>АО "ГНИИХТЭОС"</small></span></a>
+{% if user.is_authenticated %}{% with route=request.resolver_match.url_name %}
+<nav aria-label="Основная навигация"><small class="nav-label">ДОКУМЕНТЫ</small>
+<a href="{% url 'catalog' %}" {% if route == 'catalog' and not favorites or route == 'detail' or route == 'upload' or route == 'new_version' or route == 'compare_versions' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Реестр документов</a>
+<a href="{% url 'catalog' %}?favorites=1" {% if favorites %}aria-current="page"{% endif %}><span aria-hidden="true">☆</span>Избранное</a>
+<a href="{% url 'requests' %}" {% if route == 'requests' %}aria-current="page"{% endif %}><span aria-hidden="true">⇄</span>{% if archivist %}Входящие заявки{% else %}Мои заявки{% endif %}</a>
+<a href="{% url 'my_access' %}" {% if route == 'my_access' %}aria-current="page"{% endif %}><span aria-hidden="true">◇</span>Мой доступ</a>
+<a href="{% url 'account_security' %}" {% if route == 'account_security' %}aria-current="page"{% endif %}><span aria-hidden="true">⌾</span>Безопасность аккаунта</a>
+{% if archivist %}<small class="nav-label">УПРАВЛЕНИЕ</small><a href="{% url 'journal' %}" {% if route == 'journal' %}aria-current="page"{% endif %}><span aria-hidden="true">◷</span>Журнал событий</a>{% endif %}
+{% if user.is_superuser %}
+<a href="{% url 'backups' %}" {% if route == 'backups' or route == 'backup_detail' %}aria-current="page"{% endif %}><span aria-hidden="true">↺</span>Резервные копии</a>
+<a href="{% url 'security_center' %}" {% if route == 'security_center' %}aria-current="page"{% endif %}><span aria-hidden="true">⬡</span>Контроль защиты</a>
+<a href="{% url 'enrollments' %}" {% if route == 'enrollments' or route == 'create_user' %}aria-current="page"{% endif %}><span aria-hidden="true">⊕</span>Регистрации</a>{% endif %}
+{% if user.is_staff %}<a href="/admin/"><span aria-hidden="true">⚙</span>Администрирование</a>{% endif %}</nav>{% endwith %}
+<div class="profile"><b class="avatar">{{ user.username|slice:":1"|upper }}</b><div><strong>{{ user.get_short_name|default:user.username }}</strong><small>{% if user.is_superuser %}Администратор{% elif archivist %}Архивариус{% else %}Сотрудник{% endif %}</small></div><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="exit" aria-label="Выйти из архива" title="Выйти">↪</button></form></div>
+{% else %}<div class="rail-note">Организованное хранение документовв в одном месте.</small></div>{% endif %}
+</aside><div class="workspace"><header><div>Архив <span>/</span> {% block section %}Рабочее пространство{% endblock %}</div><button type="button" class="theme-toggle" aria-label="Переключить светлую и тёмную тему" title="Сменить тему">◐ <span>Тема</span></button></header>
+<main id="content">{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% block main %}{% endblock %}</main>
+<footer><span>Электронный архив</span><span>АО "ГНИИХТЭОС" - 2026</span></footer></div></div></body></html>
